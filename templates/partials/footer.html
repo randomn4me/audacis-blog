@@ -16,6 +16,8 @@
             {% endif %}
         </div>
         {% endif %}
-        <p>&copy; {{ config.author }} {{ now() | date(format="%Y") }} <span class="meta-separator">{{ config.extra.meta_separator | default(value="•") }}</span> All rights reserved <span class="meta-separator">{{ config.extra.meta_separator | default(value="•") }}</span> <a href="{{ get_url(path='@/impressum.md') }}">Impressum</a></p>
+        <p>&copy; {{ config.author }} {{ now() | date(format="%Y") }} <span class="meta-separator">{{ config.extra.meta_separator | default(value="•") }}</span> <a href="{{ get_url(path='@/impressum.md') }}">Impressum</a></p>
+        <p>Original blog articles and book reviews: <a href="https://creativecommons.org/licenses/by-nc/4.0/">CC BY-NC 4.0</a> <span class="meta-separator">{{ config.extra.meta_separator | default(value="•") }}</span> Website code: <a href="https://github.com/randomn4me/audacis-blog/blob/main/LICENSE">MIT</a></p>
+        <p>Photos and other original content: all rights reserved, unless otherwise noted. Third-party material retains its own rights.</p>
     </div>
 </footer>
