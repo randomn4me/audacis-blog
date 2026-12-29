@@ -5,8 +5,11 @@ template = 'list.html'
 [extra]
 other_heading = "Earlier"
 items = [
-  { title = "Fountainhead (Ayn Rand)", description = "I've heard a lot about this book and Ayn Rand in general, so I got curious.", year = "Currently Reading" },
   { title = "Dune Messiah (Frank Herbert)", description = "I want to finish it before the next Dune movie comes out in December.", year = "Currently Reading" },
+
+  { title = "Hunger (Choi Jin-young)", description = "A good short read in between other books. Dam and Gu are two people who know they belong together, but whose difficult circumstances, especially Gu's, stand in their way. In a sense, it is a classic love story, just with a much darker outcome.<br>ISBN-13 (English paperback): 9798889661849", rating = 3, year = 2026 },
+  { title = "The Fountainhead (Ayn Rand)", description = "A really good book. Having read it, I understand a little better where some of Silicon Valley's thinking comes from, given how influential Ayn Rand seems to have been there.<br>ISBN-13 (English paperback): 9780452273337", rating = 5, year = 2026 },
+  { title = "Burn Rate: Launching a Startup and Losing My Mind (Andy Dunn)", description = "An excellent book. I especially liked that it looks at building a startup from a different perspective, including what can go wrong along the way.<br>ISBN-13 (English paperback): 9780593238288", rating = 5, year = 2026 },
 
   { title = "The Dip: A Little Book That Teaches You When to Quit (and When to Stick) (Seth Godin)", description = "Short, clear, and to the point. Nothing really new compared to other books I have read lately, but it was nice to have it confirmed and put into words once more. I especially liked the focus on quitting: knowing when to quit is treated as a skill, not a failure.", rating = 4, year = 2026 },
   { title = "Brave New World (Aldous Huxley)", description = "Looking at today's world, there is nothing new in here. What struck me is that someone imagined this world in 1932, and how much of it we have built since: pleasure on demand, distraction as a pacifier, and a society that does not want to be free as long as it is comfortable.", rating = 5, year = 2026 },
