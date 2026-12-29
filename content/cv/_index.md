@@ -8,11 +8,21 @@ csv_file = "static/data/publications.csv"
 bibtex_file = "static/data/publications.bib"
 
 [[extra.experience]]
+title = "Postdoctoral Researcher"
+company = "Technical University of Darmstadt, PEASEC"
+company_url = "https://peasec.de/"
+period = "July 2026 - Present"
+description = "Research on process automation for cybersecurity, with a focus on cyber threat intelligence and knowledge engineering."
+highlights = [
+    "Supervision of theses in cyber threat intelligence and knowledge engineering",
+]
+
+[[extra.experience]]
 title = "Project Manager / Post-Doctoral Researcher"
 company = "Technical University of Darmstadt, Cryptoplexity"
 company_url = "https://www.crossing.tu-darmstadt.de/"
-period = "2025 - Present"
-description = "Manager role of the SFB CROSSING."
+period = "2025 - June 2026"
+description = "Managed the SFB CROSSING until the end of June 2026 and continued working on its final report with Marc Fischlin through September 2026."
 highlights = [
     "Preparation and management of the final reporting",
     "Supporting the financial reporting",
