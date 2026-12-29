@@ -1,3 +1,20 @@
+Licensing of this repository
+
+Unless expressly stated otherwise:
+
+- Website source code (including templates, stylesheets, scripts, and build
+  and deployment configuration) is licensed under the MIT License below.
+- Original blog articles and book reviews by Philipp Kühn are licensed under
+  Creative Commons Attribution-NonCommercial 4.0 International (CC BY-NC 4.0):
+  https://creativecommons.org/licenses/by-nc/4.0/
+  Full legal terms: https://creativecommons.org/licenses/by-nc/4.0/legalcode
+- Photos and other original non-code material not expressly licensed above
+  are all rights reserved. This includes photos embedded in articles.
+- Third-party material remains subject to its own licenses and rights; no
+  additional permission to use it is granted here.
+
+Previously granted license rights are unaffected.
+
 MIT License
 
 Copyright (c) 2025
