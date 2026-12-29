@@ -1,0 +1,121 @@
+name: Link Check (Live)
+
+# GitHub counterpart of .forgejo/workflows/link-check-live.yml.
+# Keep the lychee version/checksums and accepted status codes in sync.
+# No checkout or custom secret needed: this checks the published homepage
+# and reports to GitHub Issues with the automatically provisioned token.
+
+on:
+  schedule:
+    - cron: "15 8 * * 1" # Mondays 08:15 UTC; staggered from the mirror
+  workflow_dispatch:
+
+permissions:
+  issues: write
+
+# A scheduled and a manual run must not race to create the tracking issue.
+concurrency:
+  group: live-link-check
+  cancel-in-progress: false
+
+jobs:
+  link-check-live:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Install lychee
+        shell: bash
+        run: |
+          set -euo pipefail
+          # v0.25.0 dropped the Linux musl archives. Its GNU binaries require
+          # glibc >= 2.39, provided by Ubuntu 24.04.
+          version=lychee-v0.25.0
+          case "$(uname -m)" in
+            aarch64|arm64)
+              LARCH=aarch64-unknown-linux-gnu
+              checksum=1efac07014185d7e4b14e7f06348648694ecad6b52dcd0fe2478201773d70d8b ;;
+            x86_64|amd64)
+              LARCH=x86_64-unknown-linux-gnu
+              checksum=740b9737c542a8fb3f78e1c56542b72963b510c7183c2af15730d6f050d6481f ;;
+            *) echo "Unsupported arch: $(uname -m)" >&2; exit 1 ;;
+          esac
+          tmp=$(mktemp -d "$RUNNER_TEMP/lychee-install.XXXXXX")
+          trap 'rm -rf "$tmp"' EXIT
+          curl --fail --silent --show-error --location \
+            --connect-timeout 10 --max-time 120 --retry 2 --retry-max-time 180 \
+            "https://github.com/lycheeverse/lychee/releases/download/${version}/lychee-${LARCH}.tar.gz" \
+            --output "$tmp/lychee.tar.gz"
+          printf '%s  %s\n' "$checksum" "$tmp/lychee.tar.gz" | sha256sum --check
+          tar -xzf "$tmp/lychee.tar.gz" -C "$tmp"
+          binary=$(find "$tmp" -type f -name lychee -print -quit)
+          test -n "$binary"
+          install -m 0755 "$binary" "$RUNNER_TEMP/lychee"
+          "$RUNNER_TEMP/lychee" --version
+
+      - name: Check live site
+        shell: bash
+        run: |
+          set -euo pipefail
+          status=0
+          timeout --kill-after=30s 180s \
+            "$RUNNER_TEMP/lychee" --no-progress --max-retries 1 --timeout 20 --max-concurrency 8 \
+              --accept '200..=299,429,999' https://audacis.net/ > "$RUNNER_TEMP/lychee.txt" 2>&1 || status=$?
+          printf '%s\n' "$status" > "$RUNNER_TEMP/lychee.exit"
+          tail -c 50000 "$RUNNER_TEMP/lychee.txt"
+
+      - name: Report via tracking issue
+        shell: bash
+        env:
+          API: ${{ github.api_url }}/repos/${{ github.repository }}
+          TOK: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          : "${TOK:?GITHUB_TOKEN is unavailable}"
+          title="Broken links on the live site"
+          status=$(cat "$RUNNER_TEMP/lychee.exit")
+
+          api() {
+            curl --fail --silent --show-error --connect-timeout 10 --max-time 30 \
+              -H "Authorization: Bearer ${TOK}" -H "Accept: application/vnd.github+json" \
+              -H "X-GitHub-Api-Version: 2026-03-10" "$@"
+          }
+
+          # Check all open issues, including older pages, before creating one.
+          # Fail on API/JSON errors instead of mistaking them for an empty list.
+          number=""
+          page=1
+          while [ "$page" -le 100 ]; do
+            issues=$(api --retry 2 --retry-max-time 60 \
+              "${API}/issues?state=open&per_page=50&page=${page}")
+            count=$(jq -e 'if type == "array" then length else error("Expected an issues array") end' <<< "$issues")
+            number=$(jq -r --arg t "$title" \
+              '[.[] | select(.pull_request == null and .title == $t) | .number][0] // empty' <<< "$issues")
+            if [ -n "$number" ] || [ "$count" -lt 50 ]; then
+              break
+            fi
+            page=$((page + 1))
+          done
+          if [ "$page" -gt 100 ]; then
+            echo "Issue listing exceeds pagination limit; refusing to create a duplicate" >&2
+            exit 1
+          fi
+
+          if [ "$status" != "0" ]; then
+            body=$(tail -c 50000 "$RUNNER_TEMP/lychee.txt" | jq -Rs --arg date "$(date +%F)" --arg status "$status" \
+              '{body: ("lychee reported broken or unreachable links on https://audacis.net/ (checked " + $date + ", exit " + $status + ").\n\n```\n" + . + "\n```")}')
+            if [ -n "$number" ]; then
+              printf '%s' "$body" | api -X PATCH -H "Content-Type: application/json" \
+                "${API}/issues/${number}" -d @- >/dev/null
+              echo "Updated tracking issue #${number}"
+            else
+              printf '%s' "$body" | jq --arg t "$title" '. + {title: $t}' \
+                | api -X POST -H "Content-Type: application/json" "${API}/issues" -d @- >/dev/null
+              echo "Created tracking issue"
+            fi
+          elif [ -n "$number" ]; then
+            api -X PATCH -H "Content-Type: application/json" "${API}/issues/${number}" \
+              -d '{"state":"closed"}' >/dev/null
+            echo "Closed tracking issue #${number} (links healthy)"
+          else
+            echo "Links healthy, no tracking issue"
+          fi
